@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bomb Royale Online — Cúpula das Bombas</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div id="bg-layer"></div>
+  <div id="toast-container"></div>
+
+  <!-- ===================== VIEW 1: TELA INICIAL ===================== -->
+  <section id="view-home" class="view active">
+    <div class="shell home-shell">
+      <header class="arcade-header">
+        <div class="title-wrap">
+          <h1 class="arcade-title">BOMB ROYALE</h1>
+          <p class="arcade-subtitle">=== CÚPULA DAS BOMBAS • ONLINE ===</p>
+        </div>
+        <button class="btn-pill btn-som" id="btn-som-home" title="Ligar/Desligar Som">SOM: ON</button>
+      </header>
+
+      <div class="home-portraits-strip">
+        <div class="mini-portrait-card">
+          <img src="/static/assets/portrait_trump.jpg" alt="Donald Trump" />
+          <span>TRUMP • MURO</span>
+        </div>
+        <div class="mini-portrait-card">
+          <img src="/static/assets/portrait_putin.jpg" alt="Vladimir Putin" />
+          <span>PUTIN • MÍSSIL</span>
+        </div>
+        <div class="mini-portrait-card">
+          <img src="/static/assets/portrait_lula.jpg" alt="Lula" />
+          <span>LULA • ROUBAR</span>
+        </div>
+        <div class="mini-portrait-card">
+          <img src="/static/assets/portrait_bolsonaro.jpg" alt="Jair Bolsonaro" />
+          <span>BOLSONARO • JACARÉ</span>
+        </div>
+      </div>
+
+      <div class="panel-retro home-card">
+        <div class="field-group">
+          <label for="input-apelido">SEU APELIDO NA ARENA</label>
+          <input
+            id="input-apelido"
+            type="text"
+            maxlength="16"
+            placeholder="Digite seu nome (ex.: Gabriel)"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="home-actions-grid">
+          <div class="subpanel">
+            <h3>CRIAR NOVA SALA</h3>
+            <p class="hint">Gere um código de 4 letras, convide até 4 amigos e complete com bots se quiser.</p>
+            <label class="checkbox-row">
+              <input type="checkbox" id="chk-criar-publica" checked />
+              <span>Mostrar sala na lista pública</span>
+            </label>
+            <button id="btn-criar-sala" class="btn-arcade btn-primary">CRIAR SALA</button>
+          </div>
+
+          <div class="subpanel">
+            <h3>ENTRAR COM CÓDIGO</h3>
+            <p class="hint">Recebeu um código de sala de um amigo? Cole abaixo para entrar direto.</p>
+            <div class="code-join-row">
+              <input
+                id="input-codigo"
+                type="text"
+                maxlength="6"
+                placeholder="EX: K7M2"
+                autocomplete="off"
+              />
+              <button id="btn-entrar-codigo" class="btn-arcade btn-cyan">ENTRAR</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-retro rooms-panel">
+        <div class="rooms-header">
+          <h3>SALAS PÚBLICAS ABERTAS</h3>
+          <button id="btn-atualizar-salas" class="btn-pill">ATUALIZAR</button>
+        </div>
+        <div id="lista-salas" class="rooms-list">
+          <p class="empty-msg">Nenhuma sala pública aberta no momento. Crie uma acima!</p>
+        </div>
+      </div>
+
+      <footer class="controls-footer panel-retro">
+        <span><strong>MOVER:</strong> [WASD] ou [SETAS]</span>
+        <span><strong>BOMBA / CANHÃO:</strong> [ESPAÇO]</span>
+        <span><strong>PODER ESPECIAL:</strong> [E]</span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===================== VIEW 2: LOBBY DA SALA ===================== -->
+  <section id="view-lobby" class="view">
+    <div class="shell lobby-shell">
+      <header class="lobby-topbar panel-retro">
+        <div class="room-code-box">
+          <span class="label-mini">CÓDIGO DA SALA</span>
+          <strong id="lobby-codigo" class="code-big">----</strong>
+        </div>
+        <div class="lobby-top-actions">
+          <button id="btn-copiar-codigo" class="btn-pill">COPIAR CÓDIGO</button>
+          <button id="btn-copiar-link" class="btn-pill btn-gold">COPIAR LINK DE CONVITE</button>
+          <button class="btn-pill btn-som" id="btn-som-lobby">SOM: ON</button>
+          <button id="btn-sair-lobby" class="btn-pill btn-danger">SAIR</button>
+        </div>
+      </header>
+
+      <div class="lobby-section-title">
+        <span>ESCOLHA SEU PRESIDENTE</span>
+        <small>Clique em qualquer card livre (BOT ou Vaga Aberta) para trocar</small>
+      </div>
+
+      <div id="lobby-cards" class="president-cards-grid"></div>
+
+      <div class="lobby-bottom-grid">
+        <div class="panel-retro lobby-settings">
+          <h3>CONFIGURAÇÕES DA PARTIDA</h3>
+
+          <div class="setting-row">
+            <span>Completar vagas vazias com Bots</span>
+            <button id="btn-toggle-bots" class="btn-pill btn-toggle">ATIVADO</button>
+          </div>
+
+          <div class="setting-row">
+            <span>Visibilidade da sala</span>
+            <button id="btn-toggle-publica" class="btn-pill btn-toggle">PÚBLICA</button>
+          </div>
+
+          <div class="setting-row">
+            <span>Mapa da Arena</span>
+            <div id="mapa-buttons" class="map-pills"></div>
+          </div>
+
+          <div class="start-wrap">
+            <button id="btn-iniciar-partida" class="btn-arcade btn-primary">
+              &gt; INICIAR BATALHA &lt;
+            </button>
+            <p id="lobby-status-msg" class="hint center-txt"></p>
+          </div>
+        </div>
+
+        <div class="panel-retro lobby-chat">
+          <h3>CHAT DO LOBBY</h3>
+          <div id="chat-messages" class="chat-messages"></div>
+          <form id="chat-form" class="chat-form">
+            <input
+              id="chat-input"
+              type="text"
+              maxlength="120"
+              placeholder="Mande um recado pra sala..."
+              autocomplete="off"
+            />
+            <button type="submit" class="btn-pill btn-gold">ENVIAR</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== VIEW 3: PARTIDA (ARENA) ===================== -->
+  <section id="view-game" class="view">
+    <div class="game-shell">
+      <div class="hud-bar">
+        <div class="hud-box hud-lives" id="hud-lives"></div>
+        <div class="hud-box hud-score" id="hud-score">000000</div>
+        <div class="hud-box hud-weapon" id="hud-weapon">BOMBA x3</div>
+        <div class="hud-box hud-power" id="hud-power">E MURO</div>
+        <div class="hud-box hud-alive" id="hud-alive">x4</div>
+        <div class="hud-box hud-meta">
+          <span id="hud-ping">-- ms</span>
+          <button class="btn-mini btn-som" id="btn-som-game">SOM: ON</button>
+          <button class="btn-mini btn-danger" id="btn-sair-game">SAIR</button>
+        </div>
+      </div>
+
+      <div id="spectator-banner" class="spectator-banner hidden">
+        VOCÊ FOI ELIMINADO — ASSISTINDO A BATALHA AO VIVO...
+      </div>
+
+      <div class="canvas-stage">
+        <canvas id="game-canvas" width="840" height="728"></canvas>
+
+        <!-- Overlay de Fim de Partida -->
+        <div id="gameover-overlay" class="gameover-overlay hidden">
+          <div class="gameover-card panel-retro">
+            <h2 id="gameover-title" class="gameover-title">VITÓRIA!</h2>
+            <p class="arcade-subtitle">=== PLACAR DA CÚPULA ===</p>
+            <div id="gameover-ranking" class="ranking-list"></div>
+            <div class="gameover-actions">
+              <button id="btn-revanche" class="btn-arcade btn-primary">REVANCHE</button>
+              <button id="btn-voltar-lobby" class="btn-arcade btn-cyan">VOLTAR AO LOBBY</button>
+            </div>
+            <p id="gameover-wait-msg" class="hint center-txt hidden">
+              Aguardando o dono da sala iniciar a revanche ou voltar ao lobby...
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-controls-hint">
+        <span>[WASD / SETAS] Mover</span>
+        <span>[ESPAÇO] Bomba / Canhão</span>
+        <span>[E] Poder Especial</span>
+        <span id="game-room-badge">SALA: ----</span>
+      </div>
+    </div>
+  </section>
+
+  <script src="/static/js/sound.js"></script>
+  <script src="/static/js/renderer.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
