@@ -206,6 +206,13 @@
     if (e.key === "Enter") els.btnEntrar.click();
   });
 
+  function limparTeclasLocais() {
+    teclasAtivas.clear();
+    ultimoDx = 0;
+    ultimoDy = 0;
+    renderer.setLocalInput(0, 0);
+  }
+
   function desconectarSala(silencioso = false) {
     if (state.pingTimer) {
       clearInterval(state.pingTimer);
@@ -221,6 +228,7 @@
     state.codigo = null;
     state.lobby = null;
     state.emPartida = false;
+    limparTeclasLocais();
     renderer.resetar();
     els.gameoverOverlay.classList.add("hidden");
     els.spectatorBanner.classList.add("hidden");
@@ -237,6 +245,9 @@
     state.ws = ws;
 
     ws.onopen = () => {
+      if (ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ tipo: "ping", t: performance.now() }));
+      }
       state.pingTimer = setInterval(() => {
         if (state.ws && state.ws.readyState === WebSocket.OPEN) {
           state.ws.send(JSON.stringify({ tipo: "ping", t: performance.now() }));
@@ -277,6 +288,7 @@
     if (msg.tipo === "pong") {
       const rtt = Math.max(1, Math.round(performance.now() - (msg.t || 0)));
       els.hudPing.textContent = `${rtt} ms`;
+      renderer.setRttMs(rtt);
       return;
     }
     if (msg.tipo === "boas_vindas") {
@@ -294,6 +306,7 @@
     if (msg.tipo === "estado_lobby") {
       state.lobby = msg;
       state.emPartida = false;
+      limparTeclasLocais();
       els.gameoverOverlay.classList.add("hidden");
       els.spectatorBanner.classList.add("hidden");
       showView("lobby");
@@ -302,6 +315,7 @@
     }
     if (msg.tipo === "partida_iniciada") {
       state.emPartida = true;
+      limparTeclasLocais();
       renderer.resetar();
       els.gameoverOverlay.classList.add("hidden");
       els.spectatorBanner.classList.add("hidden");
@@ -582,6 +596,7 @@
       if (dx !== ultimoDx || dy !== ultimoDy) {
         ultimoDx = dx;
         ultimoDy = dy;
+        renderer.setLocalInput(dx, dy);
         enviar({ tipo: "input", dx, dy });
       }
       return;
@@ -604,6 +619,7 @@
       if (dx !== ultimoDx || dy !== ultimoDy) {
         ultimoDx = dx;
         ultimoDy = dy;
+        renderer.setLocalInput(dx, dy);
         enviar({ tipo: "input", dx, dy });
       }
     }
@@ -614,6 +630,7 @@
       teclasAtivas.clear();
       ultimoDx = 0;
       ultimoDy = 0;
+      renderer.setLocalInput(0, 0);
       if (state.view === "game" && state.emPartida) {
         enviar({ tipo: "input", dx: 0, dy: 0 });
       }
